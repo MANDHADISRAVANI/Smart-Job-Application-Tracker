@@ -1,0 +1,264 @@
+
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6fb;
+    color: #252b42;
+}
+
+/* Header */
+header {
+    background-color: #4f46e5;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+/* User Header */
+.user-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.user-header h3 {
+    color: white;
+    margin: 0;
+}
+
+/* Logout Button */
+.logout-btn {
+    display: inline-block;
+    background-color: white;
+    color: #dc2626 !important;
+    padding: 10px 22px;
+    text-decoration: none;
+    border: 2px solid white;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.logout-btn:hover {
+    background-color: #dc2626;
+    color: white !important;
+    border-color: #dc2626;
+}
+
+/* Main Container */
+.container {
+    width: 90%;
+    max-width: 1400px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Headings and Paragraphs */
+h2 {
+    color: #4f46e5;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+h3 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+/* Form Styling */
+form {
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 5px rgba(79, 70, 229, 0.2);
+}
+
+/* Buttons */
+button {
+    margin-top: 15px;
+    padding: 11px 20px;
+    background-color: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #3730a3;
+}
+
+/* Statistics Cards */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    border-top: 4px solid #4f46e5;
+}
+
+.stat-card h3 {
+    color: #4f46e5;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: white;
+}
+
+th {
+    background-color: #4f46e5;
+    color: white;
+    padding: 14px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+tr:hover {
+    background-color: #f1f0ff;
+}
+
+/* Table Wrapper */
+.container {
+    overflow-x: auto;
+}
+
+/* Search Box */
+.search-container {
+    margin: 20px 0;
+}
+
+.search-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+/* Status Filter */
+.filter-container {
+    margin: 15px 0 20px;
+}
+
+.filter-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: white;
+    cursor: pointer;
+}
+
+/* Action Buttons */
+td form {
+    margin-top: 0;
+    display: inline-block;
+}
+
+td button {
+    margin: 3px;
+}
+
+/* Mobile Responsive Design */
+@media screen and (max-width: 768px) {
+
+    .container {
+        width: 95%;
+        padding: 15px;
+        margin: 20px auto;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+
+    button {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+}
+
+@media screen and (max-width: 400px) {
+
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+}

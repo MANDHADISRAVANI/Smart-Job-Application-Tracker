@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Job Application Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .export-btn {
+            display: inline-block;
+            background: #16a34a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .export-btn:hover {
+            background: #15803d;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Job Application Tracker</h1>
+    <p>Manage Your Career Journey</p>
+
+    <div class="user-header">
+        <h3>Welcome, {{ user_name }}! 👋</h3>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            Logout
+        </a>
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>Welcome to Your Dashboard!</h2>
+    <p>Track all your job applications in one place.</p>
+
+    <h3>Start Managing Your Job Applications</h3>
+
+    <!-- Export CSV Button -->
+    <a href="{{ url_for('export_applications') }}" class="export-btn">
+        Download Applications CSV
+    </a>
+
+    <!-- Dashboard Statistics -->
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Applications</h3>
+            <p>{{ total_applications }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Applied</h3>
+            <p>{{ stats["Applied"] }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Interviews</h3>
+            <p>{{ stats["Interview"] }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Selected</h3>
+            <p>{{ stats["Selected"] }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Rejected</h3>
+            <p>{{ stats["Rejected"] }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>On Hold</h3>
+            <p>{{ stats["On Hold"] }}</p>
+        </div>
+
+    </div>
+
+    <!-- Application Status Pie Chart -->
+    <h2>Application Status Overview</h2>
+
+    <div style="width:100%; max-width:450px; height:350px; margin:30px auto;">
+        <canvas id="statusChart"></canvas>
+    </div>
+
+    <!-- Monthly Job Applications Bar Chart -->
+    <h2>Monthly Job Applications</h2>
+
+    <div style="width:100%; max-width:750px; height:400px; margin:30px auto;">
+
+        <canvas id="monthlyChart"></canvas>
+
+        <p id="chartMessage"
+           style="text-align:center; color:#dc2626;"></p>
+
+    </div>
+
+    <!-- Upcoming Interviews -->
+    <h2>Upcoming Interviews</h2>
+
+    {% if upcoming_interviews %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Company</th>
+                <th>Job Role</th>
+                <th>Interview Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for interview in upcoming_interviews %}
+            <tr>
+                <td>{{ interview.id }}</td>
+                <td>{{ interview.company }}</td>
+                <td>{{ interview.role }}</td>
+                <td>{{ interview.interview_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <p>No upcoming interviews.</p>
+
+    {% endif %}
+
+    <!-- Add New Job Application -->
+    <h2>Add New Job Application</h2>
+
+    <form action="/" method="POST">
+
+        <label>Company Name:</label>
+        <input type="text" name="company"
+               placeholder="Enter company name" required>
+
+        <label>Job Role:</label>
+        <input type="text" name="role"
+               placeholder="Enter job role" required>
+
+        <label>Location:</label>
+        <input type="text" name="location"
+               placeholder="Enter location">
+
+        <label>Salary:</label>
+        <input type="text" name="salary"
+               placeholder="Enter salary">
+
+        <label>Applied Date:</label>
+        <input type="date" name="applied_date">
+
+        <label>Interview Date:</label>
+        <input type="date" name="interview_date">
+
+        <label>Application Source:</label>
+        <input type="text" name="source"
+               placeholder="Example: LinkedIn, Naukri">
+
+        <label>Application Status:</label>
+
+        <select name="status">
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Selected">Selected</option>
+            <option value="Rejected">Rejected</option>
+            <option value="On Hold">On Hold</option>
+        </select>
+
+        <button type="submit">Add Application</button>
+
+    </form>
+
+    <!-- My Job Applications -->
+    <h2>My Job Applications</h2>
+
+    <div class="search-container">
+        <input type="text" id="searchInput"
+               placeholder="Search company or job role...">
+    </div>
+
+    <div class="filter-container">
+        <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Selected">Selected</option>
+            <option value="Rejected">Rejected</option>
+            <option value="On Hold">On Hold</option>
+        </select>
+    </div>
+
+    <table id="applicationsTable">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Company</th>
+                <th>Job Role</th>
+                <th>Location</th>
+                <th>Salary</th>
+                <th>Applied Date</th>
+                <th>Interview Date</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for job in applications %}
+
+            <tr>
+                <td>{{ job.id }}</td>
+                <td>{{ job.company }}</td>
+                <td>{{ job.role }}</td>
+                <td>{{ job.location }}</td>
+                <td>{{ job.salary }}</td>
+                <td>{{ job.applied_date }}</td>
+                <td>{{ job.interview_date }}</td>
+                <td>{{ job.source }}</td>
+                <td>{{ job.status }}</td>
+
+                <td>
+                    <a href="{{ url_for('edit_application', job_id=job.id) }}">
+                        <button type="button">Edit</button>
+                    </a>
+
+                    <form
+                        action="{{ url_for('delete_application', job_id=job.id) }}"
+                        method="POST"
+                        onsubmit="return confirm('Are you sure you want to delete this application?');">
+
+                        <button type="submit">Delete</button>
+
+                    </form>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Search and Filter JavaScript -->
+<script>
+
+    function filterApplications() {
+
+        let searchValue =
+            document.getElementById("searchInput").value.toLowerCase();
+
+        let statusValue =
+            document.getElementById("statusFilter").value.toLowerCase();
+
+        let rows = document.querySelectorAll(
+            "#applicationsTable tbody tr"
+        );
+
+        rows.forEach(function(row) {
+
+            let company = row.cells[1].textContent.toLowerCase();
+            let role = row.cells[2].textContent.toLowerCase();
+            let status = row.cells[8].textContent.toLowerCase();
+
+            let matchesSearch =
+                company.includes(searchValue) ||
+                role.includes(searchValue);
+
+            let matchesStatus =
+                statusValue === "" || status === statusValue;
+
+            row.style.display =
+                matchesSearch && matchesStatus ? "" : "none";
+
+        });
+
+    }
+
+    document.getElementById("searchInput")
+        .addEventListener("keyup", filterApplications);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", filterApplications);
+
+</script>
+
+<!-- Application Status Pie Chart -->
+<script>
+
+    const statusLabels = [
+        "Applied",
+        "Interview",
+        "Selected",
+        "Rejected",
+        "On Hold"
+    ];
+
+    const statusValues = {{ [
+        stats["Applied"],
+        stats["Interview"],
+        stats["Selected"],
+        stats["Rejected"],
+        stats["On Hold"]
+    ] | tojson }};
+
+    if (typeof Chart !== "undefined") {
+
+        new Chart(
+            document.getElementById("statusChart"),
+            {
+                type: "pie",
+
+                data: {
+                    labels: statusLabels,
+
+                    datasets: [{
+                        label: "Job Applications",
+                        data: statusValues,
+
+                        backgroundColor: [
+                            "#4f46e5",
+                            "#f59e0b",
+                            "#16a34a",
+                            "#dc2626",
+                            "#64748b"
+                        ],
+
+                        borderWidth: 1
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Application Status Distribution"
+                        }
+                    }
+                }
+            }
+        );
+
+    }
+
+</script>
+
+<!-- Monthly Job Applications Bar Chart -->
+<script>
+
+    const monthlyLabels = {{ monthly_labels | tojson }};
+    const monthlyCounts = {{ monthly_counts | tojson }};
+
+    console.log("Monthly Labels:", monthlyLabels);
+    console.log("Monthly Counts:", monthlyCounts);
+
+    const monthlyCanvas =
+        document.getElementById("monthlyChart");
+
+    const chartMessage =
+        document.getElementById("chartMessage");
+
+    if (typeof Chart === "undefined") {
+
+        chartMessage.textContent =
+            "Chart.js could not load. Please check your internet connection.";
+
+    }
+
+    else if (monthlyLabels.length === 0) {
+
+        chartMessage.textContent =
+            "No monthly application data available.";
+
+    }
+
+    else {
+
+        new Chart(monthlyCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: monthlyLabels,
+
+                datasets: [{
+
+                    label: "Number of Applications",
+
+                    data: monthlyCounts,
+
+                    backgroundColor: "#4f46e5",
+
+                    borderColor: "#3730a3",
+
+                    borderWidth: 1,
+
+                    borderRadius: 6
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Number of Applications"
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+                            display: true,
+                            text: "Month"
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: true,
+                        position: "bottom"
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Monthly Application Report"
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

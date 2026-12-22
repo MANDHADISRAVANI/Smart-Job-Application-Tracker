@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Job Application</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Edit Job Application</h1>
+    <p>Update Your Job Application Details</p>
+</header>
+
+<div class="container">
+
+    <h2>Update Job Details</h2>
+
+    <form method="POST">
+
+        <label>Company Name:</label>
+        <input type="text"
+               name="company"
+               value="{{ job.company }}"
+               required>
+
+        <label>Job Role:</label>
+        <input type="text"
+               name="role"
+               value="{{ job.role }}"
+               required>
+
+        <label>Location:</label>
+        <input type="text"
+               name="location"
+               value="{{ job.location or '' }}">
+
+        <label>Salary:</label>
+        <input type="text"
+               name="salary"
+               value="{{ job.salary or '' }}">
+
+        <label>Applied Date:</label>
+        <input type="date"
+               name="applied_date"
+               value="{{ job.applied_date or '' }}">
+
+        <label>Interview Date:</label>
+        <input type="date"
+               name="interview_date"
+               value="{{ job.interview_date or '' }}">
+
+        <label>Application Source:</label>
+        <input type="text"
+               name="source"
+               value="{{ job.source or '' }}">
+
+        <label>Application Status:</label>
+
+        <select name="status">
+
+            <option value="Applied"
+                {% if job.status == "Applied" %}selected{% endif %}>
+                Applied
+            </option>
+
+            <option value="Interview"
+                {% if job.status == "Interview" %}selected{% endif %}>
+                Interview
+            </option>
+
+            <option value="Selected"
+                {% if job.status == "Selected" %}selected{% endif %}>
+                Selected
+            </option>
+
+            <option value="Rejected"
+                {% if job.status == "Rejected" %}selected{% endif %}>
+                Rejected
+            </option>
+
+            <option value="On Hold"
+                {% if job.status == "On Hold" %}selected{% endif %}>
+                On Hold
+            </option>
+
+        </select>
+
+        <button type="submit">Update Application</button>
+
+        <a href="{{ url_for('home') }}">
+            <button type="button">Back to Dashboard</button>
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
